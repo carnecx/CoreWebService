@@ -1,0 +1,15 @@
+﻿using System.Collections.Generic;
+using System.ServiceModel;
+using System.ServiceModel.Web;
+using CoreWebService.Modelos;
+
+namespace CoreWebService.Servicio
+{
+    [ServiceContract]
+    public interface IServicioPuestos
+    {
+        [OperationContract]
+        [WebGet(UriTemplate = "ObtenerPuestosActivos", ResponseFormat = WebMessageFormat.Json)]
+        List<Puesto> ObtenerPuestosActivos();
+    }
+}

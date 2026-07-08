@@ -1,0 +1,1 @@
+﻿<%@ ServiceHost Language="C#" Debug="true" Service="CoreWebService.Servicio.ServicioPuestos" CodeBehind="ServicioPuestos.svc.cs" %>
