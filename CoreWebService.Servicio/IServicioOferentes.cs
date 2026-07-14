@@ -11,5 +11,9 @@ namespace CoreWebService.Servicio
         [OperationContract]
         [WebGet(UriTemplate = "ObtenerElegibles/{codigoPuesto}", ResponseFormat = WebMessageFormat.Json)]
         List<OferenteElegible> ObtenerElegiblesPorPuesto(string codigoPuesto);
+
+        [OperationContract]
+        [WebGet(UriTemplate = "ObtenerDetalle/{identificacion}", ResponseFormat = WebMessageFormat.Json)]
+        OferenteDetalle ObtenerDetalle(string identificacion);
     }
 }

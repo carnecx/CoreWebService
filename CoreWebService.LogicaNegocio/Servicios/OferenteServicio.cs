@@ -17,5 +17,10 @@ namespace CoreWebService.LogicaNegocio.Servicios
         {
             return repositorio.ObtenerElegiblesPorPuesto(codigoPuesto);
         }
+
+        public OferenteDetalle ObtenerDetalle(string identificacion)
+        {
+            return repositorio.ObtenerDetallePorIdentificacion(identificacion);
+        }
     }
 }
