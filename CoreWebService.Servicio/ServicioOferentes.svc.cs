@@ -19,5 +19,10 @@ namespace CoreWebService.Servicio
         {
             return oferenteServicio.ObtenerElegiblesPorPuesto(codigoPuesto);
         }
+
+        public OferenteDetalle ObtenerDetalle(string identificacion)
+        {
+            return oferenteServicio.ObtenerDetalle(identificacion);
+        }
     }
 }
