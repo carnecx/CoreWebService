@@ -62,13 +62,18 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ServicioAutenticacion.svc" />
+    <Content Include="ServicioOferentes.svc" />
     <Content Include="ServicioPuestos.svc" />
     <Content Include="Web.config" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="IServicioAutenticacion.cs" />
+    <Compile Include="IServicioOferentes.cs" />
     <Compile Include="ServicioAutenticacion.svc.cs">
       <DependentUpon>ServicioAutenticacion.svc</DependentUpon>
+    </Compile>
+    <Compile Include="ServicioOferentes.svc.cs">
+      <DependentUpon>ServicioOferentes.svc</DependentUpon>
     </Compile>
     <Compile Include="ServicioPuestos.svc.cs">
       <DependentUpon>ServicioPuestos.svc</DependentUpon>

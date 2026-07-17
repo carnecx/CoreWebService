@@ -42,7 +42,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+<<<<<<< HEAD
     <Compile Include="Bitacora.cs" />
+=======
+    <Compile Include="OferenteDetalle.cs" />
+    <Compile Include="OferenteElegible.cs" />
+>>>>>>> 11d1984cecda9c27b067f43ad290d95afb393d44
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Puesto.cs" />
     <Compile Include="Usuario.cs" />

@@ -46,7 +46,11 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Properties\AssemblyInfo.cs" />
+<<<<<<< HEAD
     <Compile Include="Servicios\BitacoraServicio.cs" />
+=======
+    <Compile Include="Servicios\OferenteServicio.cs" />
+>>>>>>> 11d1984cecda9c27b067f43ad290d95afb393d44
     <Compile Include="Servicios\PasswordService.cs" />
     <Compile Include="Servicios\PuestoServicio.cs" />
     <Compile Include="Servicios\UsuarioServicio.cs" />
