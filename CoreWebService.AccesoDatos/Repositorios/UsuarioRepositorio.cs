@@ -1,21 +1,33 @@
-﻿using MySql.Data.MySqlClient;
+﻿// importa las clases necesarias para trabajar con mysql
+using MySql.Data.MySqlClient;
+
+// importa la clase base que permite crear conexiones a la base de datos
 using CoreWebService.AccesoDatos.Infraestructura;
+
+// importa el modelo usuario
 using CoreWebService.Modelos;
 
 namespace CoreWebService.AccesoDatos.Repositorios
 {
+    // repositorio encargado de consultar y actualizar datos de usuarios
     public class UsuarioRepositorio : RepositorioBase
     {
+        // recibe la cadena de conexion y la envia a la clase base
         public UsuarioRepositorio(string cadenaConexion)
             : base(cadenaConexion)
         {
         }
 
+        // busca un usuario por su nombre de usuario
         public Usuario ObtenerUsuario(string usuario)
         {
+            // crea y libera automaticamente la conexion
             using (var conexion = CrearConexion())
+
+            // crea y libera automaticamente el comando sql
             using (var comando = conexion.CreateCommand())
             {
+                // consulta los datos del usuario y su rol
                 comando.CommandText = @"
                     SELECT
                         u.id_usuario,
@@ -33,98 +45,145 @@ namespace CoreWebService.AccesoDatos.Repositorios
                     WHERE u.nombre_usuario = @usuario
                     LIMIT 1;";
 
+                // agrega el nombre de usuario como parametro para evitar sql injection
                 comando.Parameters.Add(
                     "@usuario",
                     MySqlDbType.VarChar
                 ).Value = usuario;
 
+                // abre la conexion con la bd
                 conexion.Open();
 
+                // ejecuta la consulta y obtiene los resultados
                 using (var lector = comando.ExecuteReader())
                 {
+                    // si no se encontro ningun usuario devuelve null
                     if (!lector.Read())
                     {
                         return null;
                     }
 
+                    // obtiene el estado actual del usuario
                     string estado = lector.GetString("estado");
 
+                    // crea y devuelve un objeto usuario con los datos encontrados
                     return new Usuario
                     {
+                        // obtiene el id del usuario
                         IdUsuario = lector.GetInt32("id_usuario"),
+
+                        // obtiene el nombre usado para iniciar sesion
                         UsuarioLogin = lector.GetString("nombre_usuario"),
+
+                        // obtiene el nombre completo del usuario
                         NombreCompleto = lector.GetString("nombre_completo"),
+
+                        // obtiene la contrasena encriptada guardada en la base de datos
                         Contrasena = lector.GetString("contrasena"),
 
+                        // valida si el usuario tiene un rol asignado
                         Rol = lector.IsDBNull(
                             lector.GetOrdinal("nombre_rol")
                         )
+                            // si no tiene rol asignado coloca sin rol
                             ? "Sin rol"
+
+                            // si tiene rol obtiene su nombre
                             : lector.GetString("nombre_rol"),
 
+                        // convierte el estado activo en un valor verdadero o falso
                         Activo = estado == "Activo",
+
+                        // obtiene la cantidad de intentos fallidos
                         Intentos = lector.GetInt32("intentos_fallidos")
                     };
                 }
             }
         }
 
+        // aumenta en uno la cantidad de intentos fallidos del usuario
         public void IncrementarIntentosFallidos(int idUsuario)
         {
+            // crea y libera automaticamente la conexion
             using (var conexion = CrearConexion())
+
+            // crea y libera automaticamente el comando sql
             using (var comando = conexion.CreateCommand())
             {
+                // actualiza la cantidad de intentos fallidos
                 comando.CommandText = @"
                     UPDATE usuario
                     SET intentos_fallidos = intentos_fallidos + 1
                     WHERE id_usuario = @idUsuario;";
 
+                // agrega el id del usuario como parametro
                 comando.Parameters.Add(
                     "@idUsuario",
                     MySqlDbType.Int32
                 ).Value = idUsuario;
 
+                // abre la conexion
                 conexion.Open();
+
+                // ejecuta la actualizacion
                 comando.ExecuteNonQuery();
             }
         }
 
+        // reinicia los intentos fallidos cuando el usuario inicia sesion correctamente
         public void ReiniciarIntentosFallidos(int idUsuario)
         {
+            // crea y libera automaticamente la conexion
             using (var conexion = CrearConexion())
+
+            // crea y libera automaticamente el comando sql
             using (var comando = conexion.CreateCommand())
             {
+                // coloca los intentos fallidos en cero
                 comando.CommandText = @"
                     UPDATE usuario
                     SET intentos_fallidos = 0
                     WHERE id_usuario = @idUsuario;";
 
+                // agrega el id del usuario como parametro
                 comando.Parameters.Add(
                     "@idUsuario",
                     MySqlDbType.Int32
                 ).Value = idUsuario;
 
+                // abre la conexion
                 conexion.Open();
+
+                // ejecuta la actualizacion
                 comando.ExecuteNonQuery();
             }
         }
 
+        // cambia el estado del usuario a bloqueado
         public void BloquearUsuario(int idUsuario)
         {
+            // crea y libera automaticamente la conexion
             using (var conexion = CrearConexion())
+
+            // crea y libera automaticamente el comando sql
             using (var comando = conexion.CreateCommand())
             {
+                // actualiza el estado del usuario
                 comando.CommandText = @"
                     UPDATE usuario
                     SET estado = 'Bloqueado'
                     WHERE id_usuario = @idUsuario;";
 
+                // agrega el id del usuario como parametro
                 comando.Parameters.Add(
                     "@idUsuario",
                     MySqlDbType.Int32
                 ).Value = idUsuario;
 
+                // abre la conexion
                 conexion.Open();
+
+                // ejecuta la actualizacion
                 comando.ExecuteNonQuery();
             }
         }

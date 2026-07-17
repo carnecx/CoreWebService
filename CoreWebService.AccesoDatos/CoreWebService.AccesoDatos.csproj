@@ -93,6 +93,7 @@
   <ItemGroup>
     <Compile Include="Infraestructura\RepositorioBase.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Repositorios\BitacoraRepositorio.cs" />
     <Compile Include="Repositorios\PuestoRepositorio.cs" />
     <Compile Include="Repositorios\UsuarioRepositorio.cs" />
   </ItemGroup>
