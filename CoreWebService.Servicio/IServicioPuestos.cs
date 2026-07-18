@@ -11,5 +11,9 @@ namespace CoreWebService.Servicio
         [OperationContract]
         [WebGet(UriTemplate = "ObtenerPuestosActivos", ResponseFormat = WebMessageFormat.Json)]
         List<Puesto> ObtenerPuestosActivos();
+
+        [OperationContract]
+        [WebGet(UriTemplate = "ObtenerConcursoPorId/{idConcurso}", ResponseFormat = WebMessageFormat.Json)]
+        ConcursoDisponible ObtenerConcursoPorId(string idConcurso);
     }
 }
