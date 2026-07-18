@@ -15,5 +15,14 @@ namespace CoreWebService.Servicio
         [OperationContract]
         [WebGet(UriTemplate = "ObtenerDetalle/{identificacion}", ResponseFormat = WebMessageFormat.Json)]
         OferenteDetalle ObtenerDetalle(string identificacion);
+
+        [OperationContract]
+        [WebInvoke(
+            Method = "POST",
+            UriTemplate = "RegistrarOferente",
+            RequestFormat = WebMessageFormat.Json,
+            ResponseFormat = WebMessageFormat.Json,
+            BodyStyle = WebMessageBodyStyle.Bare)]
+        OferenteRegistroResultado RegistrarOferente(OferenteRegistro datos);
     }
 }
