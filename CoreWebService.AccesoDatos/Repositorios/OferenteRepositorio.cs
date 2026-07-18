@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using MySql.Data.MySqlClient;
 using CoreWebService.AccesoDatos.Infraestructura;
 using CoreWebService.Modelos;
@@ -153,5 +154,125 @@ namespace CoreWebService.AccesoDatos.Repositorios
 
             return oferente;
         }
+
+        public int GuardarOferenteYRelaciones(OferenteRegistro datos)
+        {
+            using (var conexion = CrearConexion())
+            {
+                conexion.Open();
+                using (var transaccion = conexion.BeginTransaction())
+                {
+                    try
+                    {
+                        int? idExistente = null;
+                        using (var cmd = conexion.CreateCommand())
+                        {
+                            cmd.Transaction = transaccion;
+                            cmd.CommandText = "SELECT id_oferente FROM oferente WHERE identificacion = @identificacion";
+                            cmd.Parameters.AddWithValue("@identificacion", datos.Identificacion);
+                            var r = cmd.ExecuteScalar();
+                            if (r != null) idExistente = Convert.ToInt32(r);
+                        }
+
+                        int idOferente;
+                        if (idExistente.HasValue)
+                        {
+                            idOferente = idExistente.Value;
+                            using (var cmd = conexion.CreateCommand())
+                            {
+                                cmd.Transaction = transaccion;
+                                cmd.CommandText = @"UPDATE oferente SET tipo_identificacion=@tipo,
+                                    nombre_completo=@nombre, fecha_nacimiento=@fecha, ruta_curriculum=@ruta
+                                    WHERE id_oferente=@id";
+                                cmd.Parameters.AddWithValue("@tipo", datos.TipoIdentificacion);
+                                cmd.Parameters.AddWithValue("@nombre", datos.NombreCompleto);
+                                cmd.Parameters.AddWithValue("@fecha", datos.FechaNacimiento);
+                                cmd.Parameters.AddWithValue("@ruta", datos.RutaCurriculum);
+                                cmd.Parameters.AddWithValue("@id", idOferente);
+                                cmd.ExecuteNonQuery();
+                            }
+                            using (var cmd = conexion.CreateCommand())
+                            {
+                                cmd.Transaction = transaccion;
+                                cmd.CommandText = "DELETE FROM oferente_correo WHERE id_oferente=@id";
+                                cmd.Parameters.AddWithValue("@id", idOferente);
+                                cmd.ExecuteNonQuery();
+                            }
+                            using (var cmd = conexion.CreateCommand())
+                            {
+                                cmd.Transaction = transaccion;
+                                cmd.CommandText = "DELETE FROM oferente_telefono WHERE id_oferente=@id";
+                                cmd.Parameters.AddWithValue("@id", idOferente);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        else
+                        {
+                            using (var cmd = conexion.CreateCommand())
+                            {
+                                cmd.Transaction = transaccion;
+                                cmd.CommandText = @"INSERT INTO oferente
+                                    (identificacion, tipo_identificacion, nombre_completo, fecha_nacimiento, ruta_curriculum)
+                                    VALUES (@identificacion, @tipo, @nombre, @fecha, @ruta);
+                                    SELECT LAST_INSERT_ID();";
+                                cmd.Parameters.AddWithValue("@identificacion", datos.Identificacion);
+                                cmd.Parameters.AddWithValue("@tipo", datos.TipoIdentificacion);
+                                cmd.Parameters.AddWithValue("@nombre", datos.NombreCompleto);
+                                cmd.Parameters.AddWithValue("@fecha", datos.FechaNacimiento);
+                                cmd.Parameters.AddWithValue("@ruta", datos.RutaCurriculum);
+                                idOferente = Convert.ToInt32(cmd.ExecuteScalar());
+                            }
+                        }
+
+                        using (var cmd = conexion.CreateCommand())
+                        {
+                            cmd.Transaction = transaccion;
+                            cmd.CommandText = "INSERT INTO oferente_correo (id_oferente, correo) VALUES (@id, @correo)";
+                            var pId = cmd.Parameters.Add("@id", MySqlDbType.Int32);
+                            var pCorreo = cmd.Parameters.Add("@correo", MySqlDbType.VarChar);
+                            foreach (var correo in datos.Correos)
+                            {
+                                pId.Value = idOferente; pCorreo.Value = correo;
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        using (var cmd = conexion.CreateCommand())
+                        {
+                            cmd.Transaction = transaccion;
+                            cmd.CommandText = "INSERT INTO oferente_telefono (id_oferente, telefono) VALUES (@id, @telefono)";
+                            var pId = cmd.Parameters.Add("@id", MySqlDbType.Int32);
+                            var pTel = cmd.Parameters.Add("@telefono", MySqlDbType.VarChar);
+                            foreach (var tel in datos.Telefonos)
+                            {
+                                pId.Value = idOferente; pTel.Value = tel;
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        if (!string.IsNullOrWhiteSpace(datos.CodigoConcurso))
+                        {
+                            using (var cmd = conexion.CreateCommand())
+                            {
+                                cmd.Transaction = transaccion;
+                                cmd.CommandText = @"INSERT IGNORE INTO oferente_concurso (id_oferente, id_concurso)
+                                    SELECT @idOferente, c.id_concurso FROM concurso c WHERE c.codigo=@codigo";
+                                cmd.Parameters.AddWithValue("@idOferente", idOferente);
+                                cmd.Parameters.AddWithValue("@codigo", datos.CodigoConcurso);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+
+                        transaccion.Commit();
+                        return idOferente;
+                    }
+                    catch
+                    {
+                        transaccion.Rollback();
+                        throw;
+                    }
+                }
+            }
+        }
     }
-} 
+}

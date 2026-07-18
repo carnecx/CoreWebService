@@ -5,17 +5,17 @@ using CoreWebService.Modelos;
 
 namespace CoreWebService.Servicio
 {
-    public class ServicioOferentes : IServicioOferentes
-    {
-        private readonly OferenteServicio oferenteServicio;
+public class ServicioOferentes : IServicioOferentes
+{
+private readonly OferenteServicio oferenteServicio;
 
-        public ServicioOferentes()
-        {
-            var cadenaConexion = ConfigurationManager.ConnectionStrings["CoreWebServiceDb"].ConnectionString;
-            oferenteServicio = new OferenteServicio(cadenaConexion);
-        }
+public ServicioOferentes()
+{
+var cadenaConexion = ConfigurationManager.ConnectionStrings["CoreWebServiceDb"].ConnectionString;
+oferenteServicio = new OferenteServicio(cadenaConexion);
+}
 
-        public List<OferenteElegible> ObtenerElegiblesPorPuesto(string codigoPuesto)
+public List<OferenteElegible> ObtenerElegiblesPorPuesto(string codigoPuesto)
         {
             return oferenteServicio.ObtenerElegiblesPorPuesto(codigoPuesto);
         }
@@ -23,6 +23,11 @@ namespace CoreWebService.Servicio
         public OferenteDetalle ObtenerDetalle(string identificacion)
         {
             return oferenteServicio.ObtenerDetalle(identificacion);
+        }
+
+        public OferenteRegistroResultado RegistrarOferente(OferenteRegistro datos)
+        {
+            return oferenteServicio.RegistrarOferente(datos);
         }
     }
 }
