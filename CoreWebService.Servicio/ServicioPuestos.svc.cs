@@ -19,5 +19,15 @@ namespace CoreWebService.Servicio
         {
             return puestoServicio.ObtenerActivos();
         }
+
+        public ConcursoDisponible ObtenerConcursoPorId(string idConcurso)
+        {
+            int id;
+            if (!int.TryParse(idConcurso, out id))
+            {
+                return null;
+            }
+            return puestoServicio.ObtenerConcursoPorId(id);
+        }
     }
 }
