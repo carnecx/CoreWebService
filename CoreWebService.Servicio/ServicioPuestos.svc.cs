@@ -29,5 +29,10 @@ namespace CoreWebService.Servicio
             }
             return puestoServicio.ObtenerConcursoPorId(id);
         }
+
+        public List<ConcursoDisponible> ObtenerConcursosVigentes()
+        {
+            return puestoServicio.ObtenerConcursosVigentes();
+        }
     }
 }

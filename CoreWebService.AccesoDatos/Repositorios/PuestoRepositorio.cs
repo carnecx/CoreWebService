@@ -36,6 +36,36 @@ namespace CoreWebService.AccesoDatos.Repositorios
             return puestos;
         }
 
+        public List<ConcursoDisponible> ObtenerVigentes()
+        {
+            var concursos = new List<ConcursoDisponible>();
+            using (var conexion = CrearConexion())
+            using (var comando = conexion.CreateCommand())
+            {
+                comando.CommandText = @"
+                    SELECT c.id_concurso, c.codigo AS codigo_concurso, c.estado, p.nombre AS nombre_puesto
+                    FROM concurso c
+                    INNER JOIN puesto p ON p.id_puesto = c.id_puesto
+                    WHERE c.estado = 'Vigente'
+                    ORDER BY p.nombre ASC;";
+                conexion.Open();
+                using (var lector = comando.ExecuteReader())
+                {
+                    while (lector.Read())
+                    {
+                        concursos.Add(new ConcursoDisponible
+                        {
+                            IdConcurso = lector.GetInt32("id_concurso"),
+                            CodigoConcurso = lector.GetString("codigo_concurso"),
+                            Estado = lector.GetString("estado"),
+                            NombrePuesto = lector.GetString("nombre_puesto")
+                        });
+                    }
+                }
+            }
+            return concursos;
+        }
+
         public ConcursoDisponible ObtenerConcursoPorId(int idConcurso)
         {
             using (var conexion = CrearConexion())

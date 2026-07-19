@@ -22,5 +22,10 @@ namespace CoreWebService.LogicaNegocio.Servicios
         {
             return repositorio.ObtenerConcursoPorId(idConcurso);
         }
+
+        public List<ConcursoDisponible> ObtenerConcursosVigentes()
+        {
+            return repositorio.ObtenerVigentes();
+        }
     }
 }
