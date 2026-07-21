@@ -22,6 +22,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
         // servicio utilizado para registrar acciones en la bitacora
         private readonly BitacoraServicio _bitacoraServicio;
 
+        // mensaje que se devuelve despues del proceso de autenticacion
+        public string MensajeAutenticacion { get; private set; }
+
         // constructor del servicio
         public UsuarioServicio(string cadenaConexion)
         {
@@ -36,6 +39,10 @@ namespace CoreWebService.LogicaNegocio.Servicios
             // crea el servicio de bitacora
             _bitacoraServicio =
                 new BitacoraServicio(cadenaConexion);
+
+            // mensaje inicial
+            MensajeAutenticacion =
+                "Usuario y/o contraseña incorrectos.";
         }
 
         // autentica al usuario con su nombre de usuario y contrasena
@@ -43,6 +50,10 @@ namespace CoreWebService.LogicaNegocio.Servicios
             string usuario,
             string contrasena)
         {
+            // mensaje predeterminado
+            MensajeAutenticacion =
+                "Usuario y/o contraseña incorrectos.";
+
             // guarda el usuario que se utilizara para registrar errores
             int idUsuarioBitacora = IdUsuarioSistema;
 
@@ -66,6 +77,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
                         + "intento de inicio de sesion con datos incompletos. "
                         + jsonDatosVacios
                     );
+
+                    MensajeAutenticacion =
+                        "Debe completar el usuario y la contraseña.";
 
                     return null;
                 }
@@ -95,6 +109,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
                         + jsonUsuarioNoExiste
                     );
 
+                    MensajeAutenticacion =
+                        "Usuario y/o contraseña incorrectos.";
+
                     return null;
                 }
 
@@ -111,17 +128,22 @@ namespace CoreWebService.LogicaNegocio.Servicios
                         + "\"idUsuario\":" + usuarioEncontrado.IdUsuario + ","
                         + "\"usuarioLogin\":\""
                         + EscaparJson(usuarioEncontrado.UsuarioLogin) + "\","
-                        + "\"activo\":" + ConvertirBooleanoJson(usuarioEncontrado.Activo) + ","
-                        + "\"intentos\":" + usuarioEncontrado.Intentos
+                        + "\"activo\":"
+                        + ConvertirBooleanoJson(usuarioEncontrado.Activo) + ","
+                        + "\"intentos\":"
+                        + usuarioEncontrado.Intentos
                         + "}";
 
-                    // registra la consulta del usuario inactivo
+                    // registra el intento del usuario bloqueado
                     _bitacoraServicio.Registrar(
                         usuarioEncontrado.IdUsuario,
                         "CORE - servicio de autenticacion - "
-                        + "intento de inicio de sesion de un usuario inactivo. "
+                        + "intento de inicio de sesion de un usuario bloqueado. "
                         + jsonUsuarioInactivo
                     );
+
+                    MensajeAutenticacion =
+                        "El usuario se encuentra bloqueado.";
 
                     return null;
                 }
@@ -221,6 +243,14 @@ namespace CoreWebService.LogicaNegocio.Servicios
                             + "Anterior: " + jsonAnteriorBloqueo + " "
                             + "Actual: " + jsonActualBloqueo
                         );
+
+                        MensajeAutenticacion =
+                            "El usuario se encuentra bloqueado por exceder los 3 intentos permitidos.";
+                    }
+                    else
+                    {
+                        MensajeAutenticacion =
+                            "Usuario y/o contraseña incorrectos.";
                     }
 
                     // devuelve null porque la autenticacion fallo
@@ -278,6 +308,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
                     + "inicio de sesion exitoso."
                 );
 
+                MensajeAutenticacion =
+                    "Autenticación realizada correctamente.";
+
                 // devuelve el usuario autenticado
                 return usuarioEncontrado;
             }
@@ -288,9 +321,12 @@ namespace CoreWebService.LogicaNegocio.Servicios
                     "{"
                     + "\"modulo\":\"servicio de autenticacion\","
                     + "\"metodo\":\"Autenticar\","
-                    + "\"tipoError\":\"" + EscaparJson(ex.GetType().Name) + "\","
-                    + "\"mensaje\":\"" + EscaparJson(ex.Message) + "\","
-                    + "\"usuario\":\"" + EscaparJson(usuario) + "\""
+                    + "\"tipoError\":\""
+                    + EscaparJson(ex.GetType().Name) + "\","
+                    + "\"mensaje\":\""
+                    + EscaparJson(ex.Message) + "\","
+                    + "\"usuario\":\""
+                    + EscaparJson(usuario) + "\""
                     + "}";
 
                 // registra el error tecnico sin guardar la contrasena
@@ -299,6 +335,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
                     "CORE - error tecnico en el servicio de autenticacion. "
                     + jsonError
                 );
+
+                MensajeAutenticacion =
+                    "Ocurrió un error interno al intentar iniciar sesión.";
 
                 // devuelve null para indicar que el ingreso fallo
                 return null;

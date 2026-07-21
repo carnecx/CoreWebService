@@ -81,13 +81,14 @@ namespace CoreWebService.Servicio
                         solicitud.Contrasena
                     );
 
-                // si el usuario no pudo autenticarse devuelve un mensaje de error
+                // si el usuario no pudo autenticarse devuelve el mensaje de la logica
                 if (usuario == null)
                 {
                     return new RespuestaAutenticacion
                     {
                         Exito = false,
-                        Mensaje = "Usuario y/o contraseña incorrectos."
+                        Mensaje =
+                            _usuarioServicio.MensajeAutenticacion
                     };
                 }
 
@@ -95,7 +96,8 @@ namespace CoreWebService.Servicio
                 return new RespuestaAutenticacion
                 {
                     Exito = true,
-                    Mensaje = "Autenticación realizada correctamente.",
+                    Mensaje =
+                        _usuarioServicio.MensajeAutenticacion,
                     IdUsuario = usuario.IdUsuario,
                     NombreCompleto = usuario.NombreCompleto,
                     Rol = usuario.Rol
@@ -108,8 +110,12 @@ namespace CoreWebService.Servicio
                     "{"
                     + "\"modulo\":\"servicio WCF de autenticacion\","
                     + "\"metodo\":\"Autenticar\","
-                    + "\"tipoError\":\"" + EscaparJson(ex.GetType().Name) + "\","
-                    + "\"mensaje\":\"" + EscaparJson(ex.Message) + "\","
+                    + "\"tipoError\":\""
+                    + EscaparJson(ex.GetType().Name)
+                    + "\","
+                    + "\"mensaje\":\""
+                    + EscaparJson(ex.Message)
+                    + "\","
                     + "\"usuario\":\""
                     + EscaparJson(
                         solicitud == null
@@ -131,7 +137,8 @@ namespace CoreWebService.Servicio
                 return new RespuestaAutenticacion
                 {
                     Exito = false,
-                    Mensaje = "Ocurrió un error al procesar la autenticación."
+                    Mensaje =
+                        "Ocurrió un error al procesar la autenticación."
                 };
             }
         }
