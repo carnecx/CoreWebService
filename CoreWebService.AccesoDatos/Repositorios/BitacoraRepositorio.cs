@@ -17,6 +17,12 @@ namespace CoreWebService.AccesoDatos.Repositorios
             int idUsuario,
             string descripcion)
         {
+            // evita guardar un valor nulo
+            if (descripcion == null)
+            {
+                descripcion = string.Empty;
+            }
+
             // crea y libera automaticamente la conexion
             using (var conexion = CrearConexion())
 

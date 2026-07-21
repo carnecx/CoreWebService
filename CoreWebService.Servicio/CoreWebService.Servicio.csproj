@@ -93,10 +93,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\CoreWebService.AccesoDatos\CoreWebService.AccesoDatos.csproj">
-      <Project>{261d7197-465a-48d8-a7f4-c5aa0ef39a4d}</Project>
-      <Name>CoreWebService.AccesoDatos</Name>
-    </ProjectReference>
     <ProjectReference Include="..\CoreWebService.LogicaNegocio\CoreWebService.LogicaNegocio.csproj">
       <Project>{eaf60b84-e33a-4016-9893-c862f1be1aa5}</Project>
       <Name>CoreWebService.LogicaNegocio</Name>

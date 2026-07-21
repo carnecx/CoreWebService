@@ -63,39 +63,66 @@ namespace CoreWebService.AccesoDatos.Repositorios
                         return null;
                     }
 
+                    // obtiene la posicion de cada columna
+                    int posicionNombreCompleto =
+                        lector.GetOrdinal("nombre_completo");
+
+                    int posicionContrasena =
+                        lector.GetOrdinal("contrasena");
+
+                    int posicionEstado =
+                        lector.GetOrdinal("estado");
+
+                    int posicionRol =
+                        lector.GetOrdinal("nombre_rol");
+
+                    int posicionIntentos =
+                        lector.GetOrdinal("intentos_fallidos");
+
                     // obtiene el estado actual del usuario
-                    string estado = lector.GetString("estado");
+                    string estado =
+                        lector.IsDBNull(posicionEstado)
+                            ? string.Empty
+                            : lector.GetString(posicionEstado);
 
                     // crea y devuelve un objeto usuario con los datos encontrados
                     return new Usuario
                     {
                         // obtiene el id del usuario
-                        IdUsuario = lector.GetInt32("id_usuario"),
+                        IdUsuario =
+                            lector.GetInt32("id_usuario"),
 
                         // obtiene el nombre usado para iniciar sesion
-                        UsuarioLogin = lector.GetString("nombre_usuario"),
+                        UsuarioLogin =
+                            lector.GetString("nombre_usuario"),
 
                         // obtiene el nombre completo del usuario
-                        NombreCompleto = lector.GetString("nombre_completo"),
+                        NombreCompleto =
+                            lector.IsDBNull(posicionNombreCompleto)
+                                ? string.Empty
+                                : lector.GetString(posicionNombreCompleto),
 
                         // obtiene la contrasena encriptada guardada en la base de datos
-                        Contrasena = lector.GetString("contrasena"),
+                        Contrasena =
+                            lector.IsDBNull(posicionContrasena)
+                                ? string.Empty
+                                : lector.GetString(posicionContrasena),
 
                         // valida si el usuario tiene un rol asignado
-                        Rol = lector.IsDBNull(
-                            lector.GetOrdinal("nombre_rol")
-                        )
-                            // si no tiene rol asignado coloca sin rol
-                            ? "Sin rol"
-
-                            // si tiene rol obtiene su nombre
-                            : lector.GetString("nombre_rol"),
+                        Rol =
+                            lector.IsDBNull(posicionRol)
+                                ? "Sin rol"
+                                : lector.GetString(posicionRol),
 
                         // convierte el estado activo en un valor verdadero o falso
-                        Activo = estado == "Activo",
+                        Activo =
+                            estado == "Activo",
 
                         // obtiene la cantidad de intentos fallidos
-                        Intentos = lector.GetInt32("intentos_fallidos")
+                        Intentos =
+                            lector.IsDBNull(posicionIntentos)
+                                ? 0
+                                : lector.GetInt32(posicionIntentos)
                     };
                 }
             }

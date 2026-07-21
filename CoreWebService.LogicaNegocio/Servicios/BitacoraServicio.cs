@@ -36,6 +36,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
 
             try
             {
+                // elimina espacios innecesarios
+                descripcion = descripcion.Trim();
+
                 // guarda el registro en la base de datos
                 _bitacoraRepositorio.Registrar(
                     idUsuario,
@@ -45,9 +48,9 @@ namespace CoreWebService.LogicaNegocio.Servicios
                 // indica que el registro fue exitoso
                 return true;
             }
-            catch
+            catch (Exception)
             {
-                // evita que un error en la bitacora detenga el login
+                // evita que un error en la bitacora detenga el proceso principal
                 return false;
             }
         }
